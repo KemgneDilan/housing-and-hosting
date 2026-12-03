@@ -10,12 +10,13 @@ import { after, before, test } from "node:test";
 const PORT = 4999, dir = mkdtempSync(path.join(tmpdir(), "hh-"));
 let api;
 before(async () => {
-  api = spawn(process.execPath, [path.join(import.meta.dirname, "../server.js")], { env: { ...process.env, PORT: String(PORT), DATA_DIR: dir, NODE_ENV: "test" }, stdio: "inherit" });
+  if (process.env.TEST_LIBSQL) await new Promise((ok, ko) => spawn(process.execPath, [path.join(import.meta.dirname, "../setup-online.js")], { env: { ...process.env, DATABASE_URL: `file:${path.join(dir, "hh-v2.sqlite")}`, ADMIN_EMAIL: "chef@x.cm", ADMIN_PASSWORD: "motdepasselong", DEMO_PASSWORD: "demo1234" }, stdio: "inherit" }).on("exit", (c) => (c ? ko(new Error("setup")) : ok())));
+  api = spawn(process.execPath, [path.join(import.meta.dirname, "../server.js")], { env: { ...process.env, ...(process.env.TEST_LIBSQL && { DATABASE_URL: `file:${path.join(dir, "hh-v2.sqlite")}` }), PORT: String(PORT), DATA_DIR: dir, NODE_ENV: "test" }, stdio: "inherit" });
   for (let i = 0; i < 60; i++) { if (await fetch(`http://localhost:${PORT}/api/settings`).then((r) => r.ok, () => false)) return; await new Promise((r) => setTimeout(r, 100)); }
   throw new Error("API non démarrée");
 });
 after(() => api.kill());
-const sql = (q, ...p) => { const d = new DatabaseSync(path.join(dir, "hh-v2.sqlite")); d.prepare(q).run(...p); d.close(); };
+const sql = (q, ...p) => { const d = new DatabaseSync(path.join(dir, "hh-v2.sqlite")); d.exec("PRAGMA busy_timeout = 3000"); d.prepare(q).run(...p); d.close(); };
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
 async function session(email) {
@@ -34,7 +35,7 @@ async function session(email) {
 }
 const PNG = { type: "image/png", raw: Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]), Buffer.alloc(40)]) };
 let n = 0;
-async function newUser() { const s = await session(); n++; const { user } = await s.post("/auth/register", { firstName: "T", lastName: "Est", email: `t${n}@x.cm`, phone: `69000100${n}`, password: "motdepasse" }, 201); return Object.assign(s, { user }); }
+async function newUser() { const s = await session(); const k = ++n; const { user } = await s.post("/auth/register", { firstName: "T", lastName: "Est", email: `t${k}@x.cm`, phone: `69000100${k}`, password: "motdepasse" }, 201); return Object.assign(s, { user }); }
 
 test("les prix ne sortent que pour HotelHub", async () => {
   const s = await session();
@@ -228,4 +229,16 @@ test("KYC refusé puis redemandé", async () => {
   const req = { fullName: "A", docNumber: "1", phone: "690777777", files: [f], accept: true };
   await c.post("/kyc", req); const k = (await a.get("/admin")).kyc.find((x) => x.userId === c.user.id);
   await a.post(`/admin/kyc/${k.id}`, { approve: false, reason: "Flou" }); assert.equal((await c.get("/kyc")).request.reason, "Flou"); await c.post("/kyc", req);
+});
+
+test("deux réservations au même instant : une seule passe", async () => {
+  const people = await Promise.all([newUser(), newUser(), newUser()]);
+  const r = await Promise.allSettled(people.map((c) => c.post("/bookings", { offerId: "rr-l8", startDate: day(80), endDate: day(82), guests: 1 })));
+  assert.equal(r.filter((x) => x.status === "fulfilled").length, 1);
+  assert.ok(r.filter((x) => x.status === "rejected").every((x) => /409/.test(x.reason.message)));
+});
+test("trop d'essais de mot de passe : bloqué", async () => {
+  const s = await session();
+  for (let i = 0; i < 10; i++) await s.post("/auth/login", { email: "admin@housing.cm", password: "faux" }, 401);
+  await s.post("/auth/login", { email: "admin@housing.cm", password: "demo1234" }, 429);
 });

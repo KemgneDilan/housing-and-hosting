@@ -62,6 +62,9 @@ CREATE TABLE IF NOT EXISTS booking_units (
   booking_id INTEGER NOT NULL REFERENCES bookings(id), offer_id TEXT NOT NULL REFERENCES offers(id),
   PRIMARY KEY (booking_id, offer_id)
 );
+CREATE INDEX IF NOT EXISTS i_hotel ON offers(hotel_id);
+CREATE INDEX IF NOT EXISTS i_parent ON offers(parent_id);
+CREATE INDEX IF NOT EXISTS i_owner ON offers(owner_id);
 CREATE INDEX IF NOT EXISTS i_units ON booking_units(offer_id);
 CREATE TABLE IF NOT EXISTS payments (
   id INTEGER PRIMARY KEY AUTOINCREMENT, booking_id INTEGER NOT NULL REFERENCES bookings(id),
@@ -97,10 +100,16 @@ CREATE TABLE IF NOT EXISTS kyc (
 CREATE TABLE IF NOT EXISTS staff (
   id INTEGER PRIMARY KEY AUTOINCREMENT, hotel_id TEXT NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL, contact TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1
 );
-CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, type TEXT NOT NULL, private INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, type TEXT NOT NULL, private INTEGER NOT NULL, data BLOB, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+-- Essais de connexion ratés, pour bloquer les robots
+CREATE TABLE IF NOT EXISTS login_fails (login TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS i_fails ON login_fails(login, at);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS contact_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, email TEXT, subject TEXT, message TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));
 CREATE TABLE IF NOT EXISTS admin_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT, admin_id INTEGER NOT NULL, action TEXT NOT NULL, target TEXT, details TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE INDEX IF NOT EXISTS i_payments ON payments(booking_id);
+CREATE INDEX IF NOT EXISTS i_notif ON notifications(user_id, read);
+CREATE INDEX IF NOT EXISTS i_msg ON messages(to_id, read);
 `;

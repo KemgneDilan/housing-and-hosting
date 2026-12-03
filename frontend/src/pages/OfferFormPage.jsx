@@ -47,7 +47,7 @@ function Form({ platform, offer, hotels, hotelId }) {
         {!hotel && <Textarea label={t("Règles de la maison")} rows={2} value={f.rules} onChange={set("rules")} />}
         {platform === "house-renting" && <div className="grid gap-4 sm:grid-cols-2"><Input label={t("Disponible à partir du")} type="date" value={f.validFrom} onChange={set("validFrom")} /><Input label={t("Jusqu'au")} type="date" value={f.validTo} onChange={set("validTo")} /></div>}
       </Card>
-      <Card className="grid gap-5 p-4 sm:p-6"><p className={title}>4. {t("Photos")}</p><FileInput label={t("Photos")} hint={free && !offer ? t("5 photos sont demandées (3 Mo maximum chacune).") : t("3 Mo maximum par photo.")} max={free && !offer ? 5 : 8} value={f.images} onChange={put("images")} />{!hotel && <FileInput label={t("Vidéo (facultatif)")} accept="video/mp4,video/webm" max={1} value={f.video ? [f.video] : []} onChange={(v) => put("video")(v[0] ?? "")} />}</Card>
+      <Card className="grid gap-5 p-4 sm:p-6"><p className={title}>4. {t("Photos")}</p><FileInput label={t("Photos")} hint={free && !offer ? t("5 photos sont demandées (3 Mo maximum chacune).") : t("3 Mo maximum par photo.")} max={free && !offer ? 5 : 8} value={f.images} onChange={put("images")} />{!hotel && <FileInput label={t("Vidéo (facultatif)")} hint={t("4 Mo maximum.")} accept="video/mp4,video/webm" max={1} value={f.video ? [f.video] : []} onChange={(v) => put("video")(v[0] ?? "")} />}</Card>
       <Button type="submit" size="lg" loading={busy} className="sticky bottom-20 z-20 shadow-lg lg:bottom-4">{t(offer ? "Enregistrer" : "Publier l'annonce")}</Button>
     </form>
   );

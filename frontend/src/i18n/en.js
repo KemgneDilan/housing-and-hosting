@@ -1,5 +1,7 @@
 // Traduction anglaise. La clé est le texte français ; une clé absente reste en français.
 const PAIRS = `
+4 Mo maximum.|4 MB maximum.
+Trop d'essais. Réessayez dans 15 minutes.|Too many attempts. Try again in 15 minutes.
 Dernières réservations|Latest bookings
 Accueil général|Main home
 Accès rapide|Quick access

@@ -33,6 +33,15 @@ Les données sont dans `backend/data/`. Pour repartir de zéro : arrêter l'API 
 
 Tests des règles métier : `cd backend && npm test`
 
+## Mettre en ligne (Vercel + Turso)
+
+1. Créer une base sur https://turso.tech et copier son adresse et son jeton.
+2. Copier `backend/.env.example` en `backend/.env.online` et le remplir.
+3. Préparer la base, une seule fois : `cd backend && npm run setup:online`
+4. Importer le dépôt sur https://vercel.com/new et y mettre `DATABASE_URL`, `DATABASE_AUTH_TOKEN` et `AUTH_SECRET`.
+
+En ligne, les comptes d'exemple n'ont pas le mot de passe `demo1234`.
+
 ## Où modifier quoi ?
 
 | Je veux changer… | Fichier |

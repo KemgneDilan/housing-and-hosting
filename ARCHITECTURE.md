@@ -131,9 +131,9 @@ y renvoie aussi en bas de page. La session est conservée.
 | Couche | Choix livré (développement) | Recommandation production |
 |---|---|---|
 | API | Express (`backend/server.js`) : une API REST unique | identique |
-| Base | SQLite intégré à Node (`node:sqlite`), sans dépendance | **PostgreSQL** (même schéma) avec Prisma ou Drizzle |
+| Base | fichier SQLite sur le PC, Turso en ligne (même SQL) | identique |
 | Sessions | JWT HS256 dans un cookie httpOnly | identique, avec rotation des clés ; Redis si l'on veut révoquer les sessions |
-| Fichiers / images | URL distantes | stockage objet (S3 / MinIO) et CDN |
+| Fichiers / images | rangées dans la base | stockage objet (S3) si le volume grandit |
 
 **Schéma commun** : `users` (comptes uniques), `offers` (colonne `platform` qui distingue les services, et champs
 optionnels `stars` / `bedrooms` / `surface`), `bookings` (référencent `offer_id` et dénormalisent `platform`).

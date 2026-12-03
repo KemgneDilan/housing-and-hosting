@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
     if (!id) { setFavorites(new Set()); setNotifications(EMPTY); return undefined; }
     api.get("/favorites").then((r) => setFavorites(new Set(r.items.map((o) => o.id)))).catch(() => {});
     loadNotifications();
-    const timer = setInterval(() => !document.hidden && loadNotifications(), 20_000);
+    const timer = setInterval(() => !document.hidden && loadNotifications(), 45_000);
     return () => clearInterval(timer);
   }, [id, loadNotifications]);
 

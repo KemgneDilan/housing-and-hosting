@@ -17,7 +17,7 @@ export function Conversation({ contactId, onRead, onBack }) {
   const [run, busy] = useAction();
   const list = useRef(null);
   const count = data?.messages.length ?? 0;
-  useEffect(() => { const id = setInterval(() => !document.hidden && reload(), 6000); return () => clearInterval(id); }, [reload]);
+  useEffect(() => { const id = setInterval(() => !document.hidden && reload(), 10000); return () => clearInterval(id); }, [reload]);
   useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; loadNotifications(); onRead?.(); }, [count]);
   if (error && !data) return <p className="p-6 text-sm text-muted">{t(error.message)}</p>;
   return (

@@ -74,9 +74,9 @@ export function endSession(res) {
 }
 
 /** Utilisateur courant, lu depuis le cookie de la requête. */
-export function getCurrentUser(req) {
+export async function getCurrentUser(req) {
   const prefix = `${SESSION_COOKIE}=`;
   const raw = (req.headers.cookie ?? "").split(/;\s*/).find((c) => c.startsWith(prefix));
   const payload = verifyToken(raw?.slice(prefix.length));
-  return payload ? findUserById(payload.sub) : null;
+  return payload ? (await findUserById(payload.sub)) : null;
 }
