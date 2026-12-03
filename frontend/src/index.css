@@ -1,0 +1,56 @@
+/* ============================================================
+   Housing and Hosting — styles globaux (Tailwind v4)
+   Les utilitaires de couleur/typo/arrondi pointent vers des
+   variables CSS --hh-* : <ThemeScope> les redéfinit par plateforme.
+   Résultat : `bg-primary` est violet sur HotelHub, vert forêt sur
+   House Renting, bleu ciel sur Room Renting — sans changer le composant.
+   ============================================================ */
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: var(--hh-primary);
+  --color-primary-hover: var(--hh-primary-hover);
+  --color-on-primary: var(--hh-on-primary);
+  --color-accent: var(--hh-accent);
+  --color-on-accent: var(--hh-on-accent);
+  --color-surface: var(--hh-surface);
+  --color-surface-alt: var(--hh-surface-alt);
+  --color-card: var(--hh-card);
+  --color-ink: var(--hh-ink);
+  --color-muted: var(--hh-muted);
+  --color-line: var(--hh-line);
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--hh-font-display);
+
+  --radius-card: var(--hh-radius-card);
+  --radius-control: var(--hh-radius-control);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--hh-surface);
+  color: var(--hh-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Le sélecteur de date natif suit la couleur du thème */
+input[type="date"] {
+  accent-color: var(--hh-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+/* Téléphone : champs en 16px pour éviter le zoom automatique d'iOS. */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+}
+/* Les ancres ne passent pas sous la barre du haut. */
+:target, [id] { scroll-margin-top: 5rem; }
